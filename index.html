@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT教学智能助手</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* 侧边栏样式 */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      color: white;
+      padding: 20px 0;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+    
+    .logo {
+      text-align: center;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 20px;
+    }
+    
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .logo p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    
+    .role-selector {
+      padding: 0 15px;
+      margin-bottom: 20px;
+    }
+    
+    .role-selector select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .nav-links {
+      list-style: none;
+      padding: 0 15px;
+    }
+    
+    .nav-links li {
+      margin-bottom: 10px;
+    }
+    
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    
+    .nav-links a:hover, .nav-links a.active {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .nav-links i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .user-info {
+      position: absolute;
+      bottom: 20px;
+      width: 250px;
+      padding: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .user-info p {
+      margin-bottom: 5px;
+    }
+    
+    .user-role {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    /* 主内容区样式 */
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .header h2 {
+      color: #1a2980;
+      font-weight: 600;
+    }
+    
+    .search-bar {
+      display: flex;
+      width: 300px;
+    }
+    
+    .search-bar input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px 0 0 4px;
+      outline: none;
+    }
+    
+    .search-bar button {
+      background-color: #1a2980;
+      color: white;
+      border: none;
+      padding: 0 15px;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+    }
+    
+    /* 功能卡片样式 */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      color: white;
+      font-size: 1.5rem;
+    }
+    
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1a2980;
+    }
+    
+    .card-content {
+      color: #666;
+      margin-bottom: 15px;
+    }
+    
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    
+    .btn {
+      padding: 8px 15px;
+      background-color: #1a2980;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .btn:hover {
+      background-color: #26d0ce;
+    }
+    
+    .btn-secondary {
+      background-color: #6c757d;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+    
+    /* 表格样式 */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    
+    .table th, .table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .table th {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      color: #1a2980;
+    }
+    
+    .table tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    
+    .status-pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    
+    .status-completed {
+      background-color: #d1ecf1;
+      color: #0c5460;
+    }
+    
+    .status-graded {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    
+    /* 模态框样式 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #666;
+    }
+    
+    .modal-title {
+      margin-bottom: 15px;
+      color: #1a2980;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    /* 聊天消息样式 */
+    .message {
+      margin-bottom: 15px;
+      display: flex;
+    }
+    
+    .message.user {
+      justify-content: flex-end;
+    }
+    
+    .message.bot {
+      justify-content: flex-start;
+    }
+    
+    .message-content {
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 18px;
+    }
+    
+    .message.user .message-content {
+      background-color: #1a2980;
+      color: white;
+    }
+    
+    .message.bot .message-content {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+    
+    /* 学习进度样式 */
+    .progress-bar {
+      height: 8px;
+      background-color: #e9ecef;
+      border-radius: 4px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      border-radius: 4px;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .user-info {
+        position: static;
+        width: 100%;
+      }
+      
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .search-bar {
+        width: 100%;
+        margin-top: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="app-container">
+      <!-- 侧边导航栏 -->
+      <div class="sidebar">
+        <div class="logo">
+          <h1>IoT教学智能助手</h1>
+          <p>AI赋能的智能教学平台</p>
+        </div>
+        
+        <div class="role-selector">
+          <select v-model="currentRole" @change="changeRole">
+            <option value="teacher">教师角色</option>
+            <option value="assistant">助教角色</option>
+            <option value="student">学生角色</option>
+          </select>
+        </div>
+        
+        <ul class="nav-links">
+          <li><a href="#" :class="{active: currentView === 'dashboard'}" @click="changeView('dashboard')">
+            <i class="fas fa-tachometer-alt"></i> {{ getRoleText('控制面板') }}
+          </a></li>
+          
+          <!-- 教师专属功能 -->
+          <template v-if="currentRole === 'teacher'">
+            <li><a href="#" :class="{active: currentView === 'grading'}" @click="changeView('grading')">
+              <i class="fas fa-check-circle"></i> 智能批改作业
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'exam'}" @click="changeView('exam')">
+              <i class="fas fa-file-alt"></i> 自动生成试卷
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'knowledge'}" @click="changeView('knowledge')">
+              <i class="fas fa-book"></i> 知识库构建
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'analytics'}" @click="changeView('analytics')">
+              <i class="fas fa-chart-bar"></i> 教学数据分析
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'tools'}" @click="changeView('tools')">
+              <i class="fas fa-tools"></i> 教师工具箱
+            </a></li>
+          </template>
+          
+          <!-- 助教专属功能 -->
+          <template v-if="currentRole === 'assistant'">
+            <li><a href="#" :class="{active: currentView === 'assistant-grading'}" @click="changeView('assistant-grading')">
+              <i class="fas fa-check-double"></i> 作业批改
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'student-management'}" @click="changeView('student-management')">
+              <i class="fas fa-users"></i> 学生管理
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'qa-management'}" @click="changeView('qa-management')">
+              <i class="fas fa-comments"></i> 答疑管理
+            </a></li>
+          </template>
+          
+          <!-- 学生专属功能 -->
+          <template v-if="currentRole === 'student'">
+            <li><a href="#" :class="{active: currentView === 'my-courses'}" @click="changeView('my-courses')">
+              <i class="fas fa-book-open"></i> 我的课程
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'assignments'}" @click="changeView('assignments')">
+              <i class="fas fa-tasks"></i> 作业中心
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'learning-space'}" @click="changeView('learning-space')">
+              <i class="fas fa-user-graduate"></i> 个性化学习空间
+            </a></li>
+            <li><a href="#" :class="{active: currentView === 'exams'}" @click="changeView('exams')">
+              <i class="fas fa-file-contract"></i> 考试中心
+            </a></li>
+          </template>
+          
+          <!-- 通用功能 -->
+          <li><a href="#" :class="{active: currentView === 'qa'}" @click="changeView('qa')">
+            <i class="fas fa-robot"></i> 智能问答助手
+          </a></li>
+        </ul>
+        
+        <div class="user-info">
+          <p>{{ user.name }}</p>
+          <p class="user-role">{{ user.role }}</p>
+        </div>
+      </div>
+      
+      <!-- 主内容区 -->
+      <div class="main-content">
+        <div class="header">
+          <h2>{{ getViewTitle() }}</h2>
+          <div class="search-bar">
+            <input type="text" placeholder="搜索...">
+            <button><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+        
+        <!-- 控制面板视图 -->
+        <div v-if="currentView === 'dashboard'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-user-tie" v-if="currentRole === 'teacher'"></i>
+                <i class="fas fa-user-graduate" v-if="currentRole === 'assistant'"></i>
+                <i class="fas fa-user" v-if="currentRole === 'student'"></i>
+              </div>
+              <h3 class="card-title">{{ getRoleText('欢迎回来') }}, {{ user.name }}</h3>
+            </div>
+            <div class="card-content">
+              <p v-if="currentRole === 'teacher'">您有 {{ pendingAssignments }} 份作业待批改，{{ upcomingExams }} 场考试需要安排。</p>
+              <p v-if="currentRole === 'assistant'">您有 {{ assignmentsToGrade }} 份作业需要批改，{{ questionsToAnswer }} 个问题需要回复。</p>
+              <p v-if="currentRole === 'student'">您有 {{ myPendingAssignments }} 份作业待完成，{{ upcomingMyExams }} 场考试即将到来。</p>
+            </div>
+          </div>
+          
+          <!-- 教师控制面板 -->
+          <template v-if="currentRole === 'teacher'">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="card-title">智能批改作业</h3>
+              </div>
+              <div class="card-content">
+                自动批改学生作业，提供详细反馈和个性化学习建议。
+              </div>
+              <div class="card-actions">
+                <button class="btn" @click="changeView('grading')">开始使用</button>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-file-alt"></i>
+                </div>
+                <h3 class="card-title">自动生成试卷</h3>
+              </div>
+              <div class="card-content">
+                根据知识点和难度要求，智能生成个性化试卷。
+              </div>
+              <div class="card-actions">
+                <button class="btn" @click="changeView('exam')">开始使用</button>
+              </div>
+            </div>
+          </template>
+          
+          <!-- 助教控制面板 -->
+          <template v-if="currentRole === 'assistant'">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-check-double"></i>
+                </div>
+                <h3 class="card-title">作业批改</h3>
+              </div>
+              <div class="card-content">
+                批改学生提交的作业，提供反馈和评分。
+              </div>
+              <div class="card-actions">
+                <button class="btn" @click="changeView('assistant-grading')">开始批改</button>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-comments"></i>
+                </div>
+                <h3 class="card-title">答疑管理</h3>
+              </div>
+              <div class="card-content">
+                回答学生提出的问题，管理问答内容。
+              </div>
+              <div class="card-actions">
+                <button class="btn" @click="changeView('qa-management')">查看问题</button>
+              </div>
+            </div>
+          </template>
+          
+          <!-- 学生控制面板 -->
+          <template v-if="currentRole === 'student'">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-tasks"></i>
+                </div>
+                <h3 class="card-title">作业中心</h3>
+              </div>
+              <div class="card-content">
+                查看和提交作业，获取批改反馈。
+              </div>
+              <div class="card-actions">
+                <button class="btn" @click="changeView('assignments')">查看作业</button>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-user-graduate"></i>
+                </div>
+                <h3 class="card-title">个性化学习空间</h3>
+              </div>
+              <div class="card-content">
+                根据您的学习情况推荐学习路径和练习题目。
+              </div>
+              <div class="card-actions">
+                <button class="btn" @click="changeView('learning-space')">开始学习</button>
+              </div>
+            </div>
+          </template>
+          
+          <!-- 通用功能 -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-robot"></i>
+              </div>
+              <h3 class="card-title">智能问答助手</h3>
+            </div>
+            <div class="card-content">
+              基于知识库的智能问答系统，提供实时学习帮助。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('qa')">开始问答</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 教师功能视图 -->
+        
+        <!-- 智能批改作业视图 -->
+        <div v-if="currentView === 'grading' && currentRole === 'teacher'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-upload"></i>
+              </div>
+              <h3 class="card-title">上传作业</h3>
+            </div>
+            <div class="card-content">
+              <p>支持上传代码文件、选择题答案、填空题答案等格式</p>
+              <div class="form-group">
+                <input type="file" class="form-control">
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="showGradingResult = true">提交批改</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-cog"></i>
+              </div>
+              <h3 class="card-title">批改设置</h3>
+            </div>
+            <div class="card-content">
+              <div class="form-group">
+                <label>评分规则</label>
+                <select class="form-control">
+                  <option>严格模式</option>
+                  <option>标准模式</option>
+                  <option>宽松模式</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>反馈详细程度</label>
+                <select class="form-control">
+                  <option>简要反馈</option>
+                  <option>详细反馈</option>
+                  <option>全面分析</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 助教功能视图 -->
+        
+        <!-- 助教批改作业视图 -->
+        <div v-if="currentView === 'assistant-grading' && currentRole === 'assistant'">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-check-double"></i>
+              </div>
+              <h3 class="card-title">待批改作业</h3>
+            </div>
+            <div class="card-content">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>学生姓名</th>
+                    <th>作业名称</th>
+                    <th>提交时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="assignment in assistantAssignments" :key="assignment.id">
+                    <td>{{ assignment.student }}</td>
+                    <td>{{ assignment.name }}</td>
+                    <td>{{ assignment.submitTime }}</td>
+                    <td><span class="status-badge status-pending">{{ assignment.status }}</span></td>
+                    <td>
+                      <button class="btn" @click="gradeAssignment(assignment)">批改</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 学生功能视图 -->
+        
+        <!-- 学生作业中心视图 -->
+        <div v-if="currentView === 'assignments' && currentRole === 'student'">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-tasks"></i>
+              </div>
+              <h3 class="card-title">我的作业</h3>
+            </div>
+            <div class="card-content">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>作业名称</th>
+                    <th>截止时间</th>
+                    <th>状态</th>
+                    <th>得分</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="assignment in studentAssignments" :key="assignment.id">
+                    <td>{{ assignment.name }}</td>
+                    <td>{{ assignment.deadline }}</td>
+                    <td>
+                      <span :class="['status-badge', 
+                        assignment.status === '待提交' ? 'status-pending' : 
+                        assignment.status === '已提交' ? 'status-completed' : 
+                        'status-graded']">
+                        {{ assignment.status }}
+                      </span>
+                    </td>
+                    <td>{{ assignment.score || '--' }}</td>
+                    <td>
+                      <button class="btn" v-if="assignment.status === '待提交'" @click="submitAssignment(assignment)">提交</button>
+                      <button class="btn btn-secondary" v-else @click="viewFeedback(assignment)">查看反馈</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 学生个性化学习空间 -->
+        <div v-if="currentView === 'learning-space' && currentRole === 'student'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <h3 class="card-title">学习进度</h3>
+            </div>
+            <div class="card-content">
+              <div v-for="topic in learningProgress" :key="topic.name" class="form-group">
+                <label>{{ topic.name }}</label>
+                <div class="progress-bar">
+                  <div class="progress" :style="{width: topic.progress + '%'}"></div>
+                </div>
+                <span>{{ topic.progress }}%</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-lightbulb"></i>
+              </div>
+              <h3 class="card-title">推荐学习内容</h3>
+            </div>
+            <div class="card-content">
+              <ul>
+                <li v-for="item in recommendedContent" :key="item.id" style="margin-bottom: 10px;">
+                  <strong>{{ item.title }}</strong> - {{ item.description }}
+                  <button class="btn" style="margin-left: 10px; padding: 4px 8px;" @click="startLearning(item)">开始学习</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 智能问答助手视图 (通用) -->
+        <div v-if="currentView === 'qa'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-robot"></i>
+              </div>
+              <h3 class="card-title">智能问答</h3>
+            </div>
+            <div class="card-content">
+              <div class="chat-container" style="height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; padding: 10px; margin-bottom: 15px;">
+                <div v-for="(message, index) in chatMessages" :key="index" :class="['message', message.type]">
+                  <div class="message-content">{{ message.content }}</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <input type="text" class="form-control" v-model="newQuestion" placeholder="输入您的问题...">
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="askQuestion">发送</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 其他视图的占位内容 -->
+        <div v-if="['knowledge', 'analytics', 'tools', 'exam', 'student-management', 'qa-management', 'my-courses', 'exams'].includes(currentView)" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-cogs"></i>
+              </div>
+              <h3 class="card-title">{{ getViewTitle() }} 功能开发中</h3>
+            </div>
+            <div class="card-content">
+              <p>该功能正在积极开发中，即将推出...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 批改结果模态框 -->
+    <div v-if="showGradingResult" class="modal">
+      <div class="modal-content">
+        <button class="close-btn" @click="showGradingResult = false">&times;</button>
+        <h3 class="modal-title">作业批改结果</h3>
+        <div class="form-group">
+          <label>得分</label>
+          <input type="text" class="form-control" value="85/100" readonly>
+        </div>
+        <div class="form-group">
+          <label>错误分析</label>
+          <textarea class="form-control" readonly>1. 第3题：传感器选择不当，应使用温湿度传感器而非单一温度传感器。
+2. 第7题：通信协议理解有误，MQTT协议更适合物联网场景。
+3. 第12题：数据处理方法不够优化，建议使用滑动窗口算法。</textarea>
+        </div>
+        <div class="form-group">
+          <label>学习建议</label>
+          <textarea class="form-control" readonly>建议复习以下知识点：
+- 物联网传感器类型与选择
+- MQTT通信协议原理与应用
+- 物联网数据预处理方法</textarea>
+        </div>
+        <div class="card-actions">
+          <button class="btn" @click="showGradingResult = false">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue;
+    
+    createApp({
+      setup() {
+        const currentView = ref('dashboard');
+        const currentRole = ref('teacher');
+        const user = ref({
+          name: '张老师',
+          role: '教师'
+        });
+        
+        const showGradingResult = ref(false);
+        
+        // 教师相关数据
+        const pendingAssignments = ref(5);
+        const upcomingExams = ref(2);
+        
+        // 助教相关数据
+        const assignmentsToGrade = ref(12);
+        const questionsToAnswer = ref(8);
+        const assistantAssignments = ref([
+          { id: 1, student: '张三', name: '物联网基础作业1', submitTime: '2023-10-20 14:30', status: '待批改' },
+          { id: 2, student: '李四', name: '传感器应用作业', submitTime: '2023-10-19 16:45', status: '待批改' },
+          { id: 3, student: '王五', name: '通信协议作业2', submitTime: '2023-10-21 09:20', status: '待批改' }
+        ]);
+        
+        // 学生相关数据
+        const myPendingAssignments = ref(3);
+        const upcomingMyExams = ref(1);
+        const studentAssignments = ref([
+          { id: 1, name: '物联网基础作业1', deadline: '2023-10-25', status: '待提交', score: null },
+          { id: 2, name: '传感器应用作业', deadline: '2023-10-22', status: '已提交', score: null },
+          { id: 3, name: '通信协议作业1', deadline: '2023-10-18', status: '已批改', score: '85' }
+        ]);
+        
+        const learningProgress = ref([
+          { name: '物联网基础', progress: 75 },
+          { name: '传感器技术', progress: 60 },
+          { name: '通信协议', progress: 45 },
+          { name: '数据处理', progress: 30 }
+        ]);
+        
+        const recommendedContent = ref([
+          { id: 1, title: 'MQTT协议详解', description: '掌握物联网最常用的通信协议' },
+          { id: 2, title: '传感器数据采集', description: '学习如何正确采集和处理传感器数据' },
+          { id: 3, title: '物联网安全基础', description: '了解物联网设备安全防护方法' }
+        ]);
+        
+        const chatMessages = ref([
+          { type: 'bot', content: '您好！我是IoT教学助手，有什么可以帮助您的吗？' }
+        ]);
+        
+        const newQuestion = ref('');
+        
+        const changeView = (view) => {
+          currentView.value = view;
+        };
+        
+        const changeRole = () => {
+          currentView.value = 'dashboard';
+          
+          // 更新用户信息
+          if (currentRole.value === 'teacher') {
+            user.value = { name: '张老师', role: '教师' };
+          } else if (currentRole.value === 'assistant') {
+            user.value = { name: '李助教', role: '助教' };
+          } else if (currentRole.value === 'student') {
+            user.value = { name: '王同学', role: '学生' };
+          }
+        };
+        
+        const getViewTitle = () => {
+          const titles = {
+            dashboard: '控制面板',
+            grading: '智能批改作业',
+            exam: '自动生成试卷',
+            knowledge: '知识库构建',
+            qa: '智能问答助手',
+            analytics: '教学数据分析',
+            tools: '教师工具箱',
+            'assistant-grading': '作业批改',
+            'student-management': '学生管理',
+            'qa-management': '答疑管理',
+            'my-courses': '我的课程',
+            assignments: '作业中心',
+            'learning-space': '个性化学习空间',
+            exams: '考试中心'
+          };
+          return titles[currentView.value] || 'IoT教学智能助手';
+        };
+        
+        const getRoleText = (baseText) => {
+          if (currentRole.value === 'teacher') {
+            return baseText;
+          } else if (currentRole.value === 'assistant') {
+            return baseText.replace('控制面板', '助教工作台').replace('欢迎回来', '助教您好');
+          } else if (currentRole.value === 'student') {
+            return baseText.replace('控制面板', '学习中心').replace('欢迎回来', '同学你好');
+          }
+          return baseText;
+        };
+        
+        const gradeAssignment = (assignment) => {
+          alert(`开始批改 ${assignment.student} 的作业: ${assignment.name}`);
+        };
+        
+        const submitAssignment = (assignment) => {
+          alert(`提交作业: ${assignment.name}`);
+          assignment.status = '已提交';
+        };
+        
+        const viewFeedback = (assignment) => {
+          alert(`查看作业反馈: ${assignment.name}\n得分: ${assignment.score}`);
+        };
+        
+        const startLearning = (item) => {
+          alert(`开始学习: ${item.title}`);
+        };
+        
+        const askQuestion = () => {
+          if (!newQuestion.value.trim()) return;
+          
+          chatMessages.value.push({
+            type: 'user',
+            content: newQuestion.value
+          });
+          
+          // 模拟AI回复
+          setTimeout(() => {
+            chatMessages.value.push({
+              type: 'bot',
+              content: '这是一个关于' + newQuestion.value + '的回答。在实际系统中，这里会基于知识库提供准确的答案。'
+            });
+          }, 1000);
+          
+          newQuestion.value = '';
+        };
+        
+        return {
+          currentView,
+          currentRole,
+          user,
+          showGradingResult,
+          pendingAssignments,
+          upcomingExams,
+          assignmentsToGrade,
+          questionsToAnswer,
+          assistantAssignments,
+          myPendingAssignments,
+          upcomingMyExams,
+          studentAssignments,
+          learningProgress,
+          recommendedContent,
+          chatMessages,
+          newQuestion,
+          changeView,
+          changeRole,
+          getViewTitle,
+          getRoleText,
+          gradeAssignment,
+          submitAssignment,
+          viewFeedback,
+          startLearning,
+          askQuestion
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

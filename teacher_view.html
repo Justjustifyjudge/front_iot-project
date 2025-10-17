@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT教学智能助手</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* 侧边栏样式 */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      color: white;
+      padding: 20px 0;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+    
+    .logo {
+      text-align: center;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 20px;
+    }
+    
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .logo p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    
+    .nav-links {
+      list-style: none;
+      padding: 0 15px;
+    }
+    
+    .nav-links li {
+      margin-bottom: 10px;
+    }
+    
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    
+    .nav-links a:hover, .nav-links a.active {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .nav-links i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .user-info {
+      position: absolute;
+      bottom: 20px;
+      width: 250px;
+      padding: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .user-info p {
+      margin-bottom: 5px;
+    }
+    
+    .user-role {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    /* 主内容区样式 */
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .header h2 {
+      color: #1a2980;
+      font-weight: 600;
+    }
+    
+    .search-bar {
+      display: flex;
+      width: 300px;
+    }
+    
+    .search-bar input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px 0 0 4px;
+      outline: none;
+    }
+    
+    .search-bar button {
+      background-color: #1a2980;
+      color: white;
+      border: none;
+      padding: 0 15px;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+    }
+    
+    /* 功能卡片样式 */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      color: white;
+      font-size: 1.5rem;
+    }
+    
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1a2980;
+    }
+    
+    .card-content {
+      color: #666;
+      margin-bottom: 15px;
+    }
+    
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    
+    .btn {
+      padding: 8px 15px;
+      background-color: #1a2980;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .btn:hover {
+      background-color: #26d0ce;
+    }
+    
+    /* 模态框样式 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #666;
+    }
+    
+    .modal-title {
+      margin-bottom: 15px;
+      color: #1a2980;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .user-info {
+        position: static;
+        width: 100%;
+      }
+      
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .search-bar {
+        width: 100%;
+        margin-top: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="app-container">
+      <!-- 侧边导航栏 -->
+      <div class="sidebar">
+        <div class="logo">
+          <h1>IoT教学智能助手</h1>
+          <p>AI赋能的智能教学平台</p>
+        </div>
+        
+        <ul class="nav-links">
+          <li><a href="#" :class="{active: currentView === 'dashboard'}" @click="changeView('dashboard')">
+            <i class="fas fa-tachometer-alt"></i> 控制面板
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'grading'}" @click="changeView('grading')">
+            <i class="fas fa-check-circle"></i> 智能批改作业
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'exam'}" @click="changeView('exam')">
+            <i class="fas fa-file-alt"></i> 自动生成试卷
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'knowledge'}" @click="changeView('knowledge')">
+            <i class="fas fa-book"></i> 知识库构建
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'qa'}" @click="changeView('qa')">
+            <i class="fas fa-robot"></i> 智能问答助手
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'analytics'}" @click="changeView('analytics')">
+            <i class="fas fa-chart-bar"></i> 教学数据分析
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'tools'}" @click="changeView('tools')">
+            <i class="fas fa-tools"></i> 教师工具箱
+          </a></li>
+          <li><a href="#" :class="{active: currentView === 'learning'}" @click="changeView('learning')">
+            <i class="fas fa-user-graduate"></i> 个性化学习空间
+          </a></li>
+        </ul>
+        
+        <div class="user-info">
+          <p>{{ user.name }}</p>
+          <p class="user-role">{{ user.role }}</p>
+        </div>
+      </div>
+      
+      <!-- 主内容区 -->
+      <div class="main-content">
+        <div class="header">
+          <h2>{{ getViewTitle() }}</h2>
+          <div class="search-bar">
+            <input type="text" placeholder="搜索...">
+            <button><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+        
+        <!-- 控制面板视图 -->
+        <div v-if="currentView === 'dashboard'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <h3 class="card-title">智能批改作业</h3>
+            </div>
+            <div class="card-content">
+              自动批改学生作业，提供详细反馈和个性化学习建议。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('grading')">开始使用</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-file-alt"></i>
+              </div>
+              <h3 class="card-title">自动生成试卷</h3>
+            </div>
+            <div class="card-content">
+              根据知识点和难度要求，智能生成个性化试卷。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('exam')">开始使用</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-book"></i>
+              </div>
+              <h3 class="card-title">知识库构建</h3>
+            </div>
+            <div class="card-content">
+              从课程资料中提取知识点，构建结构化知识库。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('knowledge')">开始使用</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-robot"></i>
+              </div>
+              <h3 class="card-title">智能问答助手</h3>
+            </div>
+            <div class="card-content">
+              基于知识库的智能问答系统，提供实时学习帮助。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('qa')">开始使用</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-chart-bar"></i>
+              </div>
+              <h3 class="card-title">教学数据分析</h3>
+            </div>
+            <div class="card-content">
+              分析学习数据，生成个性化学习报告和教学建议。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('analytics')">开始使用</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-tools"></i>
+              </div>
+              <h3 class="card-title">教师工具箱</h3>
+            </div>
+            <div class="card-content">
+              提供备课助手、资源管理等教学辅助工具。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('tools')">开始使用</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-user-graduate"></i>
+              </div>
+              <h3 class="card-title">个性化学习空间</h3>
+            </div>
+            <div class="card-content">
+              根据学生情况推荐学习路径和练习题目。
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="changeView('learning')">开始使用</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 智能批改作业视图 -->
+        <div v-if="currentView === 'grading'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-upload"></i>
+              </div>
+              <h3 class="card-title">上传作业</h3>
+            </div>
+            <div class="card-content">
+              <p>支持上传代码文件、选择题答案、填空题答案等格式</p>
+              <div class="form-group">
+                <input type="file" class="form-control">
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="showGradingResult = true">提交批改</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-cog"></i>
+              </div>
+              <h3 class="card-title">批改设置</h3>
+            </div>
+            <div class="card-content">
+              <div class="form-group">
+                <label>评分规则</label>
+                <select class="form-control">
+                  <option>严格模式</option>
+                  <option>标准模式</option>
+                  <option>宽松模式</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>反馈详细程度</label>
+                <select class="form-control">
+                  <option>简要反馈</option>
+                  <option>详细反馈</option>
+                  <option>全面分析</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 自动生成试卷视图 -->
+        <div v-if="currentView === 'exam'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-sliders-h"></i>
+              </div>
+              <h3 class="card-title">试卷生成设置</h3>
+            </div>
+            <div class="card-content">
+              <div class="form-group">
+                <label>试卷难度</label>
+                <select class="form-control" v-model="examSettings.difficulty">
+                  <option>简单</option>
+                  <option>中等</option>
+                  <option>困难</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>题目数量</label>
+                <input type="number" class="form-control" v-model="examSettings.questionCount" min="5" max="50">
+              </div>
+              <div class="form-group">
+                <label>知识点范围</label>
+                <select class="form-control" v-model="examSettings.knowledgeArea">
+                  <option>全部知识点</option>
+                  <option>物联网基础</option>
+                  <option>传感器技术</option>
+                  <option>通信协议</option>
+                  <option>数据处理</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="generateExam">生成试卷</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-history"></i>
+              </div>
+              <h3 class="card-title">历史试卷</h3>
+            </div>
+            <div class="card-content">
+              <p>查看之前生成的试卷</p>
+              <ul>
+                <li v-for="(paper, index) in examHistory" :key="index">
+                  {{ paper.name }} - {{ paper.date }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 知识库构建视图 -->
+        <div v-if="currentView === 'knowledge'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-upload"></i>
+              </div>
+              <h3 class="card-title">上传课程资料</h3>
+            </div>
+            <div class="card-content">
+              <p>上传PPT、教材、参考文献等资料，系统将自动提取知识点</p>
+              <div class="form-group">
+                <input type="file" class="form-control" multiple>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn">开始提取</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-project-diagram"></i>
+              </div>
+              <h3 class="card-title">知识图谱</h3>
+            </div>
+            <div class="card-content">
+              <p>可视化展示知识点之间的关联</p>
+              <div style="height: 200px; background: #f5f7fa; display: flex; align-items: center; justify-content: center; border-radius: 5px;">
+                知识图谱可视化区域
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 智能问答助手视图 -->
+        <div v-if="currentView === 'qa'" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-robot"></i>
+              </div>
+              <h3 class="card-title">智能问答</h3>
+            </div>
+            <div class="card-content">
+              <div class="chat-container" style="height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; padding: 10px; margin-bottom: 15px;">
+                <div v-for="(message, index) in chatMessages" :key="index" :class="['message', message.type]">
+                  <div class="message-content">{{ message.content }}</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <input type="text" class="form-control" v-model="newQuestion" placeholder="输入您的问题...">
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn" @click="askQuestion">发送</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 其他视图的占位内容 -->
+        <div v-if="['analytics', 'tools', 'learning'].includes(currentView)" class="dashboard">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-cogs"></i>
+              </div>
+              <h3 class="card-title">{{ getViewTitle() }} 功能开发中</h3>
+            </div>
+            <div class="card-content">
+              <p>该功能正在积极开发中，即将推出...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 批改结果模态框 -->
+    <div v-if="showGradingResult" class="modal">
+      <div class="modal-content">
+        <button class="close-btn" @click="showGradingResult = false">&times;</button>
+        <h3 class="modal-title">作业批改结果</h3>
+        <div class="form-group">
+          <label>得分</label>
+          <input type="text" class="form-control" value="85/100" readonly>
+        </div>
+        <div class="form-group">
+          <label>错误分析</label>
+          <textarea class="form-control" readonly>1. 第3题：传感器选择不当，应使用温湿度传感器而非单一温度传感器。
+2. 第7题：通信协议理解有误，MQTT协议更适合物联网场景。
+3. 第12题：数据处理方法不够优化，建议使用滑动窗口算法。</textarea>
+        </div>
+        <div class="form-group">
+          <label>学习建议</label>
+          <textarea class="form-control" readonly>建议复习以下知识点：
+- 物联网传感器类型与选择
+- MQTT通信协议原理与应用
+- 物联网数据预处理方法</textarea>
+        </div>
+        <div class="card-actions">
+          <button class="btn" @click="showGradingResult = false">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref } = Vue;
+    
+    createApp({
+      setup() {
+        const currentView = ref('dashboard');
+        const user = ref({
+          name: '张老师',
+          role: '教师'
+        });
+        
+        const showGradingResult = ref(false);
+        
+        const examSettings = ref({
+          difficulty: '中等',
+          questionCount: 20,
+          knowledgeArea: '全部知识点'
+        });
+        
+        const examHistory = ref([
+          { name: '物联网基础测试卷', date: '2023-10-15' },
+          { name: '传感器技术专项练习', date: '2023-10-08' },
+          { name: '期中模拟试卷', date: '2023-09-25' }
+        ]);
+        
+        const chatMessages = ref([
+          { type: 'bot', content: '您好！我是IoT教学助手，有什么可以帮助您的吗？' }
+        ]);
+        
+        const newQuestion = ref('');
+        
+        const changeView = (view) => {
+          currentView.value = view;
+        };
+        
+        const getViewTitle = () => {
+          const titles = {
+            dashboard: '控制面板',
+            grading: '智能批改作业',
+            exam: '自动生成试卷',
+            knowledge: '知识库构建',
+            qa: '智能问答助手',
+            analytics: '教学数据分析',
+            tools: '教师工具箱',
+            learning: '个性化学习空间'
+          };
+          return titles[currentView.value] || 'IoT教学智能助手';
+        };
+        
+        const generateExam = () => {
+          alert(`正在生成试卷：\n难度：${examSettings.value.difficulty}\n题目数量：${examSettings.value.questionCount}\n知识点：${examSettings.value.knowledgeArea}`);
+        };
+        
+        const askQuestion = () => {
+          if (!newQuestion.value.trim()) return;
+          
+          chatMessages.value.push({
+            type: 'user',
+            content: newQuestion.value
+          });
+          
+          // 模拟AI回复
+          setTimeout(() => {
+            chatMessages.value.push({
+              type: 'bot',
+              content: '这是一个关于' + newQuestion.value + '的回答。在实际系统中，这里会基于知识库提供准确的答案。'
+            });
+          }, 1000);
+          
+          newQuestion.value = '';
+        };
+        
+        return {
+          currentView,
+          user,
+          showGradingResult,
+          examSettings,
+          examHistory,
+          chatMessages,
+          newQuestion,
+          changeView,
+          getViewTitle,
+          generateExam,
+          askQuestion
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
